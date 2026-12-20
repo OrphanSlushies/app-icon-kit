@@ -1,0 +1,9 @@
+{
+  "name": "app-icon-kit",
+  "productName": "App Icon Kit",
+  "version": "1.5.0",
+  "description": "Design matching icons for Todd's apps and export Mac, Windows, Chrome and web icon packs.",
+  "main": "main.js",
+  "author": "Todd",
+  "license": "UNLICENSED"
+}

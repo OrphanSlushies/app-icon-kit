@@ -1,0 +1,21 @@
+App Icon Kit 1.5.0
+- Updates itself like PC Housekeeping: save app-icon-kit-update-vX.Y.Z.zip into the App Icon Kit folder, a green bar appears, click Install update and the app restarts on the new version. Folder can be changed in Settings > Updates.
+
+App Icon Kit 1.4.0
+- Suite style now shows each app's symbol (download, clock, film...) in the app colour on the dark tile with the coloured border, instead of letters. Letters are still there as "Suite letters" if you want them for an app.
+
+App Icon Kit 1.3.0
+- New Monogram style, now the default for every app: a dark tile in the app's colour, a coloured border and two letters (Rt, Wl, Md, Pc...). Change the letters per app, or switch an app back to Glass symbol.
+- Apply to all apps: updates every linked app (and its GitHub repo, if you added a token) in one go. A bar shows how many apps still need it.
+
+App Icon Kit 1.2.0
+- Shows each app's real, newest version: read from the installed app (PC Housekeeping, ROM Tools, this kit) or from the extension's GitHub repo, whichever is newer.
+- Save can also push the new name and icons to the extension's GitHub repo (one commit). Add a GitHub token in Settings.
+
+App Icon Kit 1.1.0
+- Same look as PC Housekeeping: own title bar and window buttons, apps in the sidebar, Glass or Clean (Settings).
+- Rename apps here. Linked apps change too when you Save: PC Housekeeping (1.2.8+) and ROM Tools (3.1.1+) read their name and icon from the kit; Chrome extensions get a new name in manifest.json and new icon files.
+
+App Icon Kit 1.0.0
+- First Windows version. Works offline, no Claude needed.
+- Your 6 apps are already in it. Saved apps live in %APPDATA%\App Icon Kit\apps.json.

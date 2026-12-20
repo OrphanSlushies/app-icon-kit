@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self'">
+<title>App Icon Kit</title>
+<link rel="stylesheet" href="hk.css">
+<link rel="stylesheet" href="theme-clean.css">
+<link rel="stylesheet" href="kit.css">
+<script src="theme.js"></script>
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute">
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5"/><path d="M5 19h14"/></symbol>
+    <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+    <symbol id="i-save" viewBox="0 0 24 24"><path d="M5 4h11l3 3v12a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z"/><path d="M8 4v5h7V4M8 20v-6h8v6"/></symbol>
+    <symbol id="i-bin" viewBox="0 0 24 24"><path d="M4 7h16"/><path d="M9 7V4h6v3"/><path d="M6 7l1 13h10l1-13"/><path d="M10 11v5M14 11v5"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1.2 1.2"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1.2-1.2"/></symbol>
+    <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
+  </svg>
+
+  <div class="bg"><span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span></div>
+
+  <div class="titlebar">
+    <canvas id="tbIcon" width="40" height="40"></canvas>
+    <span class="t" id="tbName">App Icon Kit</span>
+    <span class="tb-sp"></span>
+    <div class="wc">
+      <button id="wcMin" title="Minimize"><svg viewBox="0 0 10 10"><path d="M0 5h10"/></svg></button>
+      <button id="wcMax" title="Maximize"><svg viewBox="0 0 10 10"><rect x=".5" y=".5" width="9" height="9"/></svg></button>
+      <button id="wcClose" class="close" title="Close"><svg viewBox="0 0 10 10"><path d="M0 0l10 10M10 0 0 10"/></svg></button>
+    </div>
+  </div>
+
+  <div class="shell">
+    <nav class="glass side" id="nav">
+      <div class="side-h">Your apps</div>
+      <div class="app-list" id="appList"><div class="empty">Loading your apps&hellip;</div></div>
+      <button class="nav" id="newApp" type="button"><svg class="i"><use href="#i-plus"/></svg>New app</button>
+      <button class="nav" id="applyAll" type="button"><svg class="i"><use href="#i-link"/></svg>Apply to all apps<span class="n warn" id="nPending"></span></button>
+      <div class="sp"></div>
+      <button class="nav" id="zipAll" type="button"><svg class="i"><use href="#i-down"/></svg>Download all icons</button>
+      <button class="nav" id="settingsBtn" type="button"><svg class="i"><use href="#i-gear"/></svg>Settings</button>
+      <div class="foot" id="verFoot"></div>
+    </nav>
+
+    <div class="main" id="main">
+      <section class="view on">
+        <div class="glass update-bar hidden" id="updateBar" role="status">
+          <span class="msg">🎉 App Icon Kit <b id="updVer"></b> is ready to install. <a id="updNotesBtn" href="#">What's new</a></span>
+          <span class="update-actions"><button class="btn ghost sm" id="updLater" type="button">Later</button><button class="btn primary sm" id="updBtn" type="button">Install update</button></span>
+          <pre id="updNotes" class="notes hidden"></pre>
+        </div>
+        <div class="glass banner warn hidden" id="pendingBar"><span class="grow" id="pendingMsg"></span><button class="btn primary sm" id="pendingApply" type="button">Apply to all apps</button></div>
+        <div class="glass banner hidden" id="bulkBar"><span class="grow"><b id="bulkTitle"></b><span class="bulk-list" id="bulkList"></span></span><button class="btn ghost sm" id="bulkClose" type="button">Close</button></div>
+        <div class="glass head">
+          <canvas id="headIcon" width="72" height="72" class="head-ico"></canvas>
+          <div class="titles"><h1 id="headName">App</h1><span class="sub" id="headSub"></span></div>
+          <div class="grow"></div>
+          <button class="btn ghost" id="delBtn" type="button"><svg class="i"><use href="#i-bin"/></svg>Delete</button>
+          <button class="btn" id="zipOne" type="button"><svg class="i"><use href="#i-down"/></svg>Icon pack</button>
+          <button class="btn primary" id="saveBtn" type="button"><svg class="i"><use href="#i-save"/></svg>Save</button>
+        </div>
+
+        <div class="kgrid">
+          <div class="glass pad editor">
+            <div class="two">
+              <div class="field"><label class="label" for="appName">App name</label><input id="appName" type="text" maxlength="45" autocomplete="off" spellcheck="false"></div>
+              <div class="field"><label class="label" for="appVersion">Version</label><input id="appVersion" type="text" maxlength="12" autocomplete="off" placeholder="1.0.0"></div>
+            </div>
+            <div class="field">
+              <p class="label">Style</p>
+              <div class="seg" id="styleSel"><button type="button" data-style="mono">Suite</button><button type="button" data-style="letters">Suite letters</button><button type="button" data-style="glass">Glass</button></div>
+            </div>
+            <div class="field" id="lettersField">
+              <label class="label" for="appLetters">Letters</label>
+              <input id="appLetters" type="text" maxlength="3" autocomplete="off" spellcheck="false" placeholder="Auto">
+              <p class="small muted hint">Two letters work best, like Rt for ROM Tools. Leave empty to take them from the name.</p>
+            </div>
+            <div class="field" id="symbolField">
+              <p class="label" id="sym-l">Symbol</p>
+              <div class="glyphs" id="glyphs" role="group" aria-labelledby="sym-l"></div>
+              <div class="upload"><label for="customFile">Use your own logo (SVG or PNG)</label><input id="customFile" type="file" accept=".svg,.png,image/svg+xml,image/png"><span id="customInfo"></span></div>
+            </div>
+            <div class="field">
+              <p class="label" id="col-l">Colour</p>
+              <div class="swatches" id="swatches" role="group" aria-labelledby="col-l"></div>
+            </div>
+            <div class="field last">
+              <label class="label" for="scale">Symbol size</label>
+              <div class="range"><input id="scale" type="range" min="44" max="66" step="1"><output id="scaleOut" for="scale"></output></div>
+            </div>
+          </div>
+
+          <div class="glass pad stage">
+            <div class="hero-pv">
+              <canvas id="heroCanvas" width="400" height="400" aria-label="Mac app icon preview"></canvas>
+              <div class="hero-name" id="heroName"></div>
+            </div>
+            <div class="plats">
+              <div class="plat"><p class="label">Mac Dock</p>
+                <div class="dock"><i></i><i></i><canvas id="pvDock" width="104" height="104"></canvas><i></i></div></div>
+              <div class="plat"><p class="label">Windows taskbar and desktop</p>
+                <div class="row-plat">
+                  <div class="taskbar"><i></i><i></i><span class="on"><canvas id="pvTask" width="48" height="48"></canvas></span><i></i></div>
+                  <div class="desk"><canvas id="pvDesk" width="96" height="96"></canvas><span id="deskName"></span></div>
+                </div></div>
+              <div class="plat"><p class="label">Chrome toolbar</p>
+                <div class="toolbar light"><span class="url"></span><canvas id="pvChromeL" width="32" height="32"></canvas><span class="puz"></span></div>
+                <div class="toolbar dark"><span class="url"></span><canvas id="pvChromeD" width="32" height="32"></canvas><span class="puz"></span></div></div>
+              <div class="plat"><p class="label">Browser tab</p>
+                <div class="tabs"><div class="tab"><canvas id="pvTab" width="32" height="32"></canvas><span id="tabName"></span></div></div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="glass pad linkcard" id="linkCard">
+          <div class="lc-head">
+            <svg class="i"><use href="#i-link"/></svg>
+            <h2>Linked app</h2>
+            <span class="badge" id="linkBadge">Not linked</span>
+            <div class="grow"></div>
+            <button class="btn sm ghost" id="linkOpen" type="button"><svg class="i"><use href="#i-folder"/></svg>Open folder</button>
+            <button class="btn sm" id="linkPick" type="button">Link a Chrome extension folder</button>
+            <button class="btn sm ghost" id="linkRemove" type="button">Unlink</button>
+          </div>
+          <div class="lc-body">
+            <div class="lc-row"><span class="muted">Applies to</span><span id="linkWhere" class="mono-ish">Nothing yet</span></div>
+            <div class="lc-row"><span class="muted">Name in the app now</span><span id="linkAppName">&mdash;</span></div>
+            <div class="lc-row"><span class="muted">Version</span><span id="linkVer">&mdash;</span></div>
+            <div class="lc-row" id="repoRow"><span class="muted">GitHub repo</span>
+              <span class="repo-edit"><input id="repoName" type="text" placeholder="owner/repo (leave empty for none)" spellcheck="false" autocomplete="off"><input id="repoDir" type="text" placeholder="folder, e.g. src" spellcheck="false" autocomplete="off"><a id="repoOpen" href="#">Open</a></span></div>
+            <p class="small muted" id="linkHelp">When an app is linked, Save also changes its name and icon.</p>
+            <div class="status" id="status" role="status" aria-live="polite"></div>
+          </div>
+        </div>
+
+        <div class="glass pad">
+          <h2>The suite side by side</h2>
+          <div class="suite-row" id="suiteRow"></div>
+          <div class="suite-small"><span class="label" style="margin:0">At 16 and 32 px</span><span id="suiteSmall16" class="row16"></span><span id="suiteSmall32" class="s32 row16"></span></div>
+        </div>
+
+        <div class="glass pad">
+          <h2>What every icon in the kit shares</h2>
+          <div class="rules">
+            <p><b>Shape</b>Mac: Apple's 1024 grid, an 824&nbsp;px rounded square (squircle) with a soft drop shadow. Windows and Chrome: the same glass tile, filling more of the square so it stays readable when small.</p>
+            <p><b>Glass</b>A vertical gradient of the app colour (lighter at the top, deeper at the bottom), a curved highlight across the top, and a thin bright rim.</p>
+            <p><b>Symbol</b>White, rounded line weight, centred, with a gentle shadow. Lines get a little heavier at 16 and 32&nbsp;px so they stay sharp.</p>
+            <p><b>What changes per app</b>Only the symbol (or your own logo) and the colour. Size is adjustable within a narrow range so the family stays even.</p>
+          </div>
+          <div class="files">
+            <table class="tbl">
+              <thead><tr><th>In the icon pack</th><th>Sizes</th><th>Where it goes</th></tr></thead>
+              <tbody>
+                <tr><td><code>mac/AppIcon.icns</code></td><td>16 to 1024 (with Retina sizes)</td><td>Mac apps: replace <code>Resources/AppIcon.icns</code>, then rebuild</td></tr>
+                <tr><td><code>windows/AppIcon.ico</code></td><td>16, 24, 32, 48, 64, 128, 256</td><td>Windows .exe: the icon given to the build (e.g. <code>RomTools.ico</code>)</td></tr>
+                <tr><td><code>chrome-extension/icon16.png</code> &hellip; <code>icon128.png</code></td><td>16, 32, 48, 128</td><td>Chrome extensions: the <code>icons</code> folder named in <code>manifest.json</code></td></tr>
+                <tr><td><code>web/</code></td><td>favicon 16 and 32, Apple touch 180, 192, 512</td><td>Web pages and installable web apps</td></tr>
+                <tr><td><code>master/</code></td><td>1024 tile and 1024 full square</td><td>Anywhere else (Android shortcuts, store listings)</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <div class="scrim" id="scrim"></div>
+  <aside class="glass drawer" id="settings">
+    <div class="drawer-head"><h2>Settings</h2><button class="btn ghost sm" data-close type="button"><svg class="i"><use href="#i-x"/></svg></button></div>
+    <h3>Look</h3>
+    <div class="row"><span>Style</span><div class="seg" id="uiSel"><button type="button" data-ui="glass">Glass</button><button type="button" data-ui="clean">Clean</button></div></div>
+    <div class="row" id="modeRow"><span>Clean mode</span><div class="seg" id="modeSel"><button type="button" data-m="light">Light</button><button type="button" data-m="system">System</button><button type="button" data-m="dark">Dark</button></div></div>
+    <h3>Your apps</h3>
+    <p class="muted small">Saved on this PC in <span class="mono" id="dataPath"></span></p>
+    <div class="row"><span>Saved apps and brand files</span><button class="btn sm" id="openData" type="button">Open folder</button></div>
+    <h3>Linking</h3>
+    <p class="muted small">PC Housekeeping, ROM Tools and App Icon Kit read their name and icon from App Icon Kit. Chrome extensions are linked to their folder: Save rewrites the name in <code>manifest.json</code> and the icon files, then you click reload in <code>chrome://extensions</code>.</p>
+    <h3>GitHub</h3>
+    <p class="muted small">With a token, Save also commits the new name and icons to the extension's GitHub repo (one commit, straight to the main branch). Make a fine-grained token with <b>Contents: Read and write</b> on your extension repos: <a id="ghNew" href="#">github.com/settings/personal-access-tokens/new</a>. The token is stored encrypted on this PC.</p>
+    <div class="row"><span id="ghState" class="muted small">Checking…</span><button class="btn sm ghost" id="ghClear" type="button">Remove</button></div>
+    <div class="row"><input id="ghToken" type="password" placeholder="Paste token" autocomplete="off" spellcheck="false" style="flex:1;min-width:0"><button class="btn sm" id="ghSave" type="button">Save token</button></div>
+    <h3>Updates</h3>
+    <p class="muted small">Save a new <code>app-icon-kit-update-vX.Y.Z.zip</code> in this folder and the app offers to install it.</p>
+    <div class="row"><span class="mono small" id="updDir"></span><button class="btn sm" id="updPick" type="button">Change</button></div>
+    <div class="row"><span id="updState" class="muted small">Up to date</span><span style="display:flex;gap:6px"><button class="btn sm ghost" id="updOpen" type="button">Open folder</button><button class="btn sm" id="updCheck" type="button">Check now</button></span></div>
+    <h3>About</h3>
+    <div class="row"><span>Version</span><span class="muted" id="aboutVer"></span></div>
+  </aside>
+  <div class="toast" id="toast"></div>
+
+<script src="jszip.min.js"></script>
+<script src="kit.js"></script>
+</body>
+</html>

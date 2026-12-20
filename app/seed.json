@@ -1,0 +1,86 @@
+[
+ {
+  "id": "rom-tools",
+  "name": "ROM Tools",
+  "glyph": "download",
+  "accent": "#2f8cff",
+  "scale": 56,
+  "version": "1.0.0",
+  "custom": null,
+  "order": 1,
+  "letters": "",
+  "style": "mono"
+ },
+ {
+  "id": "watch-later",
+  "name": "Watch Later Manager",
+  "glyph": "clock",
+  "accent": "#ff5a5f",
+  "scale": 56,
+  "version": "1.0.0",
+  "custom": null,
+  "order": 2,
+  "letters": "",
+  "style": "mono"
+ },
+ {
+  "id": "media-downloader",
+  "name": "Media Downloader",
+  "glyph": "film",
+  "accent": "#ec4899",
+  "scale": 54,
+  "version": "1.0.0",
+  "custom": null,
+  "order": 3,
+  "letters": "",
+  "style": "mono"
+ },
+ {
+  "id": "image-downloader",
+  "name": "Image Downloader",
+  "glyph": "image",
+  "accent": "#f59e0b",
+  "scale": 54,
+  "version": "1.0.0",
+  "custom": null,
+  "order": 4,
+  "letters": "",
+  "style": "mono"
+ },
+ {
+  "id": "download-manager",
+  "name": "Download Manager",
+  "glyph": "cloud",
+  "accent": "#14b8a6",
+  "scale": 56,
+  "version": "1.0.0",
+  "custom": null,
+  "order": 5,
+  "letters": "",
+  "style": "mono"
+ },
+ {
+  "id": "pc-housekeeping",
+  "name": "PC Housekeeping",
+  "glyph": "sparkle",
+  "accent": "#8b5cf6",
+  "scale": 56,
+  "version": "1.2.5",
+  "custom": null,
+  "order": 6,
+  "letters": "Pc",
+  "style": "mono"
+ },
+ {
+  "id": "app-icon-kit",
+  "name": "App Icon Kit",
+  "glyph": "palette",
+  "accent": "#06b6d4",
+  "scale": 58,
+  "version": "1.0.0",
+  "custom": null,
+  "order": 7,
+  "letters": "Ik",
+  "style": "mono"
+ }
+]
