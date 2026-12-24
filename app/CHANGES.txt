@@ -1,3 +1,10 @@
+App Icon Kit 1.6.0
+- Save now changes the app in Windows too, not just inside the app: the .exe file gets the new icon and is renamed to the new name (for example "PC Housekeeping.exe" becomes "PC Cleaner.exe"), the .ico in the app's folder is replaced, and shortcuts on the Desktop, in Dev Stuff, the Start menu and taskbar pins are pointed at the new .exe (and renamed if they had the old name).
+- Close the app first (PC Housekeeping, ROM Tools). If it's open, the kit says so and you can press Save again after closing it.
+- App Icon Kit itself closes and opens again by itself when you rename it or change its icon.
+- "Apply to all apps" shows every linked app as waiting once, so one click does the .exe files for all of them.
+- Needs PC Housekeeping 1.3.2 and ROM Tools 3.2.1 or newer, so their updaters find the renamed .exe.
+
 App Icon Kit 1.5.0
 - Updates itself like PC Housekeeping: save app-icon-kit-update-vX.Y.Z.zip into the App Icon Kit folder, a green bar appears, click Install update and the app restarts on the new version. Folder can be changed in Settings > Updates.
 

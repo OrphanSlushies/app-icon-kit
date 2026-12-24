@@ -96,7 +96,16 @@ handle('repo:push', (l, spec, assets) => link.pushRepo(getToken(), l, spec, asse
 handle('link:versions', (id, l) => link.versions(id, l, app.getVersion(), getToken()));
 
 handle('link:inspect', (id, l) => link.inspect(id, l, userData()));
-handle('link:apply', (id, l, spec, assets) => link.apply(id, l, spec, assets, userData(), nativeImage));
+function exeCtx() {
+  const desk = app.getPath('desktop'), dev = path.join(desk, 'Dev Stuff');
+  return {
+    selfExe: app.isPackaged ? process.execPath : null,
+    shortcutDirs: [desk, dev, path.join(dev, 'Windows Apps'), path.join(dev, 'Windows Apps', 'PC Manager'), path.join(dev, 'rom sorter windows')],
+  };
+}
+handle('link:apply', (id, l, spec, assets) => link.apply(id, l, spec, assets, userData(), nativeImage, exeCtx()));
+// After App Icon Kit changed its own .exe: close, so the helper can swap it and start the new one.
+handle('kit:finishExe', async () => { setTimeout(() => app.quit(), 300); return true; });
 handle('link:pick', async () => {
   const prefs = await readJson(prefsFile(), {});
   const r = await dialog.showOpenDialog(win, {

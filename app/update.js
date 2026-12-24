@@ -7,34 +7,14 @@ const path = require('path');
 const fs = require('fs');
 const fsp = fs.promises;
 const os = require('os');
-const { spawn } = require('child_process');
+const { runPs, psStr } = require('./ps');
 
 const UPD_RX = [/^app-icon-kit-update-v(\d+\.\d+\.\d+)\.zip$/i, /^app-icon-kit-(\d+\.\d+\.\d+)-win-x64\.zip$/i];
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const psStr = (s) => "'" + String(s).replace(/'/g, "''") + "'";
 function cmpVer(a, b) {
   const pa = String(a).split('.').map((n) => parseInt(n, 10) || 0), pb = String(b).split('.').map((n) => parseInt(n, 10) || 0);
   for (let i = 0; i < 3; i++) { const d = (pa[i] || 0) - (pb[i] || 0); if (d) return d; }
   return 0;
-}
-
-// Run a PowerShell script; the last "@@R json" line is the result.
-function runPs(script) {
-  const prelude = "$ProgressPreference='SilentlyContinue';$ErrorActionPreference='Stop';[Console]::OutputEncoding=[Text.Encoding]::UTF8;\n";
-  const encoded = Buffer.from(prelude + script, 'utf16le').toString('base64');
-  return new Promise((resolve, reject) => {
-    const ps = spawn('powershell.exe', ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-EncodedCommand', encoded], { windowsHide: true });
-    let out = '', err = '';
-    ps.stdout.setEncoding('utf8');
-    ps.stdout.on('data', (d) => (out += d));
-    ps.stderr.on('data', (d) => (err += d));
-    ps.on('error', reject);
-    ps.on('close', (code) => {
-      const line = out.split(/\r?\n/).reverse().find((l) => l.startsWith('@@R '));
-      if (line) { try { return resolve(JSON.parse(line.slice(4))); } catch (e) { return reject(new Error('Bad result from PowerShell: ' + e.message)); } }
-      reject(new Error((err || out || 'PowerShell exited with code ' + code).trim().split(/\r?\n/).slice(0, 6).join('\n')));
-    });
-  });
 }
 
 module.exports = function makeUpdater({ send, settings }) {
@@ -108,7 +88,7 @@ try { $e = $z.Entries | Where-Object { $_.Name -eq ${psStr(name)} } | Select-Obj
     const nonce = Math.random().toString(36).slice(2);
     const logFile = path.join(os.tmpdir(), 'app-icon-kit-update.log');
     let body = await fsp.readFile(path.join(__dirname, 'updater.ps1'), 'utf8');
-    body = body.replace(/^param\([\s\S]*?\n\)\s*$/m, `$Zip = ${psStr(file)}\n$AppDir = ${psStr(appDir)}\n$WaitPid = ${process.pid}\n$Nonce = ${psStr(nonce)}\n`);
+    body = body.replace(/^param\([\s\S]*?\n\)\s*$/m, `$Zip = ${psStr(file)}\n$AppDir = ${psStr(appDir)}\n$WaitPid = ${process.pid}\n$Nonce = ${psStr(nonce)}\n$ExeName = ${psStr(path.basename(process.execPath))}\n`);
     const bodyFile = path.join(os.tmpdir(), 'app-icon-kit-updater.txt');
     await fsp.writeFile(bodyFile, body, 'utf8');
     await runPs(`$b = [IO.File]::ReadAllText(${psStr(bodyFile)})

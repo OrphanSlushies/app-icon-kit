@@ -6,16 +6,18 @@
 const path = require('path');
 const fs = require('fs');
 const fsp = fs.promises;
+const crypto = require('crypto');
+const exe = require('./exe');
 
 const BRAND_APPS = {
-  'pc-housekeeping': { label: 'PC Housekeeping', when: 'PC Housekeeping updates its name and icon a few seconds after you save (version 1.2.8 or newer).' },
-  'rom-tools': { label: 'ROM Tools', when: 'ROM Tools shows the new name and icon the next time you open it (version 3.1.1 or newer).' },
+  'pc-housekeeping': { label: 'PC Housekeeping', when: 'PC Housekeeping updates its name and icon a few seconds after you save (version 1.2.8 or newer). Its .exe file is renamed too while it is closed (needs 1.3.2 or newer to keep updating).' },
+  'rom-tools': { label: 'ROM Tools', when: 'ROM Tools shows the new name and icon the next time you open it (version 3.1.1 or newer). Its .exe file is renamed too while it is closed (needs 3.2.1 or newer to keep updating).' },
   'app-icon-kit': { label: 'App Icon Kit', when: 'This program updates right away.' },
 };
 
 function brandDir(userData) { return path.join(userData, 'brands'); }
 
-// Where known Chrome extensions live on Todd's PC, relative to the Desktop.
+// Where known Chrome extensions live on the PC, relative to the Desktop.
 const KNOWN_REPOS = {
   'media-downloader': { repo: 'OrphanSlushies/media-downloader', dir: 'src' },
   'watch-later': { repo: 'OrphanSlushies/watch-later-manager', dir: 'src' },
@@ -201,7 +203,9 @@ async function inspect(id, link, userData) {
 }
 
 // assets: { png: {size: Uint8Array} for the extension tile, tile256: Uint8Array, ico: Uint8Array }
-async function apply(id, link, spec, assets, userData, nativeImage) {
+function inspectName(id, spec) { return (BRAND_APPS[id] && BRAND_APPS[id].label) || spec.name; }
+
+async function apply(id, link, spec, assets, userData, nativeImage, ctx) {
   if (!link) throw new Error('This app is not linked to anything.');
   if (link.kind === 'brand') {
     if (!BRAND_APPS[id]) throw new Error('Unknown app.');
@@ -214,7 +218,29 @@ async function apply(id, link, spec, assets, userData, nativeImage) {
     const tmp = path.join(dir, id + '.json.tmp');
     await fsp.writeFile(tmp, JSON.stringify(body, null, 2), 'utf8');
     await fsp.rename(tmp, path.join(dir, id + '.json'));
-    return { message: 'Saved for ' + spec.name + '. ' + BRAND_APPS[id].when };
+    const out = { message: 'Saved for ' + spec.name + '. ' + BRAND_APPS[id].when };
+    // 1.6.0: the Windows side too — the .exe's own icon and file name, the folder's .ico, shortcuts.
+    const self = id === 'app-icon-kit';
+    const folder = self ? (ctx && ctx.selfExe ? path.dirname(ctx.selfExe) : null) : link.folder;
+    if (folder && fs.existsSync(folder)) {
+      const sig = crypto.createHash('sha1').update(spec.name + '\0').update(Buffer.from(assets.ico)).digest('hex');
+      const stamp = path.join(dir, id + '.exe.json');
+      let last = null;
+      try { last = JSON.parse(await fsp.readFile(stamp, 'utf8')); } catch { /* never done */ }
+      const want = path.join(folder, exe.fileNameFor(spec.name) + '.exe');
+      if (last && last.sig === sig && fs.existsSync(want)) return out;
+      try {
+        const r = await exe.applyExe({ folder, exePath: self ? ctx.selfExe : null, name: spec.name, ico: assets.ico, self,
+          extraDirs: [folder, ...((ctx && ctx.shortcutDirs) || [])], appLabel: inspectName(id, spec) });
+        await fsp.writeFile(stamp, JSON.stringify({ sig, exe: r.exe || want, at: Date.now() }), 'utf8');
+        out.message += ' ' + r.message;
+        if (r.restart) out.restart = true;
+      } catch (e) {
+        out.message += ' The .exe was not changed: ' + e.message;
+        out.warn = true;
+      }
+    }
+    return out;
   }
   if (link.kind === 'chrome') {
     const m = await readManifest(link.folder);
@@ -243,4 +269,4 @@ async function pickFolder(folder) {
   return { link: { kind: 'chrome', folder }, appName: m.json.name, version: m.json.version || null };
 }
 
-module.exports = { BRAND_APPS, KNOWN_REPOS, defaultLink, upgradeLink, versions, pushRepo, checkToken, semverCmp, inspect, apply, pickFolder, manifestIcons, brandDir };
+module.exports = { BRAND_FOLDERS, BRAND_APPS, KNOWN_REPOS, defaultLink, upgradeLink, versions, pushRepo, checkToken, semverCmp, inspect, apply, pickFolder, manifestIcons, brandDir };

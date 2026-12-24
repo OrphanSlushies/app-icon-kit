@@ -1,0 +1,11 @@
+App Icon Kit - how to use
+==========================
+
+1. Open the "App Icon Kit" folder and double-click "App Icon Kit.exe".
+   First run only: if "Windows protected your PC" shows, click More info > Run anyway (the app isn't code-signed).
+2. Optional: right-click the exe > Show more options > Pin to Start, or Send to > Desktop (create shortcut).
+
+- Works offline. No Claude or browser needed.
+- Your apps (ROM Tools, Watch Later Manager, Media/Image/Download Manager, PC Housekeeping, App Icon Kit) are already in it.
+- Saved apps live in %APPDATA%\App Icon Kit\apps.json (link at the bottom of the apps list).
+- "Download icon pack" asks where to save the zip, then opens that folder. Ctrl+S saves the current app.

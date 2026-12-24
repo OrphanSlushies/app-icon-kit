@@ -1,6 +1,6 @@
 (() => {
   "use strict";
-  const KIT = "1.5.0";
+  const KIT = "1.6.0";
 
   // ---- symbols: 24-unit line drawings (stroke), a few filled
   const GLYPHS = {
@@ -322,7 +322,7 @@
   const liveVer = {};   // id -> { local, repo, latest } read from the real app / GitHub
 
   const stateOf = (a) => JSON.stringify({ b: bodyOf(a), l: a.link || null });
-  const sigOf = (a) => JSON.stringify(["r2", a.name, a.accent, a.glyph, a.scale, a.style || "mono", a.letters || "", a.custom ? a.custom.length : 0, a.link && a.link.repo || ""]);
+  const sigOf = (a) => JSON.stringify(["r3", a.name, a.accent, a.glyph, a.scale, a.style || "mono", a.letters || "", a.custom ? a.custom.length : 0, a.link && a.link.repo || ""]);
   const pendingApps = () => apps.filter((a) => a.link && a.appliedSig !== sigOf(a));
   const isDirty = () => stateOf(draft) !== savedJson;
 
@@ -638,7 +638,8 @@
         say("Saved. Applying to the app…");
         const assets = await assetsFor(draft);
         const lines = []; let bad = false, url = null;
-        try { lines.push((await store.link.apply(id, draft.link, bodyOf(draft), assets)).message); }
+        let restart = false;
+        try { const r = await store.link.apply(id, draft.link, bodyOf(draft), assets); lines.push(r.message); if (r.warn) bad = true; if (r.restart) restart = true; }
         catch (e) { bad = true; lines.push("The app could not be updated: " + e.message); }
         if (draft.link.repo) {
           say(lines.join(" ") + " Pushing to GitHub…");
@@ -649,6 +650,7 @@
         if (!bad) { const cur = apps.find((a) => a.id === id); if (cur) { cur.appliedSig = sigOf(cur); store.save(stored(apps)).catch(() => {}); } }
         if (url) { const a = document.createElement("a"); a.href = "#"; a.textContent = "View the commit"; a.addEventListener("click", (ev) => { ev.preventDefault(); store.open(url); }); $("status").appendChild(a); }
         toast(bad ? "Saved, with a problem (see Linked app)" : "Saved and applied to " + draft.name);
+        if (restart) { toast("Closing to change App Icon Kit's .exe. It opens again by itself."); setTimeout(() => store.finishExe().catch(() => {}), 2500); }
       } else { say("Saved.", "ok"); toast("Saved " + draft.name); }
       if (id === SELF) await paintSelf(true);
     } catch (e) {
@@ -706,19 +708,19 @@
   async function applyAll() {
     if (!store || bulkRunning || busy) return;
     if (isDirty() && draft.id) { say("Save or undo your changes to " + draft.name + " first.", "err"); return; }
-    const list = apps.filter((a) => a.link);
+    const list = apps.filter((a) => a.link).sort((x, y) => (x.id === SELF) - (y.id === SELF));   // the kit last: it may restart
     if (!list.length) { toast("No linked apps."); return; }
     bulkRunning = true; busy = true; syncEditor(); paintPending();
     $("bulkBar").classList.remove("hidden"); $("bulkBar").classList.remove("good", "warn");
     $("bulkTitle").textContent = "Applying to " + list.length + " apps…";
     const out = $("bulkList"); out.replaceChildren();
-    let fails = 0;
+    let fails = 0, restartSelf = false;
     for (const a of list) {
       const line = document.createElement("span"); line.textContent = a.name + ": working…"; out.appendChild(line);
       const parts = []; let bad = false;
       try {
         const assets = await assetsFor(a);
-        try { parts.push((await store.link.apply(a.id, a.link, bodyOf(a), assets)).message); } catch (e) { bad = true; parts.push("app not updated: " + e.message); }
+        try { const r = await store.link.apply(a.id, a.link, bodyOf(a), assets); parts.push(r.message); if (r.warn) bad = true; if (r.restart) restartSelf = true; } catch (e) { bad = true; parts.push("app not updated: " + e.message); }
         if (a.link.repo) {
           try { parts.push((await store.link.push(a.link, bodyOf(a), assets)).message); } catch (e) { bad = true; parts.push("GitHub not updated: " + e.message); }
         }
@@ -731,6 +733,7 @@
     $("bulkTitle").textContent = fails ? "Done, with " + fails + " problem" + (fails === 1 ? "" : "s") + ":" : "All " + list.length + " apps updated:";
     $("bulkBar").classList.add(fails ? "warn" : "good");
     bulkRunning = false; busy = false;
+    if (restartSelf) { $("bulkTitle").textContent += " App Icon Kit closes now to change its own .exe and opens again."; setTimeout(() => store.finishExe().catch(() => {}), 4000); }
     if (apps.some((a) => a.id === SELF)) paintSelf(true);
     syncEditor(); renderAll(); paintLink();
   }

@@ -20,6 +20,7 @@ contextBridge.exposeInMainWorld('kit', {
   win: (what) => call('win:ctl', what),
   brand: (name, png) => call('win:brand', name, png),
   version: () => call('sys:version'),
+  finishExe: () => call('kit:finishExe'),
   update: {
     check: () => call('update:check'), install: (f) => call('update:install', f),
     folder: () => call('update:folder'), pick: () => call('update:pick'), openFolder: () => call('update:openFolder'),
