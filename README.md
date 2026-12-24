@@ -13,12 +13,16 @@ for applying a new name and icon to those apps for real.
     app's folder, and points Desktop / Start menu / taskbar shortcuts at the new `.exe`. The app must be closed.
   - Chrome extensions: rewrites `manifest.json` (`name`, `default_title`) and the icon files it lists.
   - GitHub: with a token in Settings (stored encrypted), commits the renamed manifest and icons to the extension's repo.
+    Since 1.7.0 the kit finds the extension's folder in the repo itself, and an extension can be linked to GitHub only.
+  - **Publish update** (1.7.0): for Firefox extensions with an `update_url` in their repo. Raises the version, builds the
+    `.xpi`, adds it to `updates.json` with its sha256, and commits it all at once.
 - Updates itself: save `app-icon-kit-update-vX.Y.Z.zip` into the app's folder and click Install update.
 
 ## Layout
 
 - `app/` – the app (what goes in `resources\app.asar`). `app/exe.js` does the `.exe` side, using a bundled
   copy of [resedit](https://github.com/jet2jet/resedit-js) in `app/vendor/`.
+- `releases/` – the small update zips, from 1.7.0 on.
 - `build/build.sh` – builds `App-Icon-Kit-<version>-win-x64.zip` and the small update zip on Linux or macOS.
 
 ## Build

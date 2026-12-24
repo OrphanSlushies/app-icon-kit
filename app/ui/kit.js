@@ -1,6 +1,6 @@
 (() => {
   "use strict";
-  const KIT = "1.6.0";
+  const KIT = "1.7.0";
 
   // ---- symbols: 24-unit line drawings (stroke), a few filled
   const GLYPHS = {
@@ -322,7 +322,7 @@
   const liveVer = {};   // id -> { local, repo, latest } read from the real app / GitHub
 
   const stateOf = (a) => JSON.stringify({ b: bodyOf(a), l: a.link || null });
-  const sigOf = (a) => JSON.stringify(["r3", a.name, a.accent, a.glyph, a.scale, a.style || "mono", a.letters || "", a.custom ? a.custom.length : 0, a.link && a.link.repo || ""]);
+  const sigOf = (a) => JSON.stringify(["r4", a.name, a.accent, a.glyph, a.scale, a.style || "mono", a.letters || "", a.custom ? a.custom.length : 0, a.link && a.link.repo || "", a.link && a.link.kind === "chrome" ? (a.link.skipLocal ? "-" : a.link.folder || "") : ""]);
   const pendingApps = () => apps.filter((a) => a.link && a.appliedSig !== sigOf(a));
   const isDirty = () => stateOf(draft) !== savedJson;
 
@@ -430,7 +430,7 @@
     const name = draft.name || "App";
     $("headName").textContent = name;
     $("heroName").textContent = name; $("deskName").textContent = name; $("tabName").textContent = name;
-    $("headSub").textContent = "v" + (draft.version || "?") + (draft.link ? (draft.link.kind === "chrome" ? " · Linked Chrome extension" : " · Linked app") : " · Not linked") + (draft.id && isDirty() ? " · Not saved" : "");
+    $("headSub").textContent = "v" + (draft.version || "?") + (draft.link ? (draft.link.kind === "chrome" ? " · Linked extension" : " · Linked app") : " · Not linked") + (draft.id && isDirty() ? " · Not saved" : "");
     drawIcon($("headIcon"), draft, "tile");
     drawIcon($("heroCanvas"), draft, "mac");
     drawIcon($("pvDock"), draft, "mac");
@@ -510,10 +510,12 @@
     badge.className = "badge" + (l ? " acc" : "");
     badge.textContent = !l ? "Not linked" : l.kind === "chrome" ? "Chrome extension" : "Reads it from the kit";
     $("linkPick").classList.toggle("hidden", Boolean(!!(l && l.kind === "brand")));
-    $("linkPick").textContent = l && l.kind === "chrome" ? "Change folder" : "Link a Chrome extension folder";
+    $("linkPick").textContent = l && l.kind === "chrome" && l.folder ? "Change folder" : "Link a Chrome extension folder";
     $("linkRemove").classList.toggle("hidden", Boolean(!(l && l.kind === "chrome")));
     $("linkOpen").classList.toggle("hidden", Boolean(!l));
-    $("linkWhere").textContent = !l ? "Nothing yet. Save only changes the icon kit." : l.kind === "chrome" ? l.folder : "…";
+    $("linkRepo").classList.toggle("hidden", !!l);
+    $("linkWhere").textContent = !l ? "Nothing yet. Save only changes the icon kit." : l.kind === "chrome" ? (l.skipLocal ? "GitHub only" : l.folder) : "…";
+    paintLocal(); resetPublish();
     $("linkAppName").textContent = "—";
     $("repoRow").classList.toggle("hidden", !(l && l.kind === "chrome"));
     if (document.activeElement !== $("repoName")) $("repoName").value = (l && l.repo) || "";
@@ -545,7 +547,88 @@
     if (v.repo) parts.push("GitHub " + v.repo);
     if (v.repoError) parts.push("GitHub: " + v.repoError);
     $("linkVer").textContent = parts.join(" · ") || "Could not find the app's version";
+    paintLocal();
   }
+
+  // The copy of an extension on this PC: change it too, or leave it alone (GitHub only).
+  function paintLocal() {
+    const l = draft.link, on = !!(l && l.kind === "chrome" && l.folder);
+    $("localRow").classList.toggle("hidden", !on);
+    $("pubRow").classList.toggle("hidden", !(l && l.kind === "chrome" && l.repo));
+    if (!on) return;
+    $("localOn").checked = !l.skipLocal;
+    $("localOn").disabled = !l.repo && !l.skipLocal;
+    const v = draft.id && liveVer[draft.id], old = !!(v && v.oldCopy && !l.skipLocal);
+    $("oldCopy").classList.toggle("hidden", !old);
+    $("oldCopy").textContent = old ? "This copy is old: it is " + v.local + ", GitHub has " + v.repo + ". If Firefox gets this extension from GitHub, untick this." : "";
+  }
+  $("localOn").addEventListener("change", () => {
+    const l = { ...draft.link };
+    if ($("localOn").checked) delete l.skipLocal; else l.skipLocal = true;
+    draft.link = l; changed(); paintLink();
+  });
+  $("linkRepo").addEventListener("click", () => {
+    draft.link = { kind: "chrome", repo: "", dir: "", skipLocal: true };
+    changed(); paintLink(); $("repoName").focus();
+  });
+
+  // The kit found the extension's folder in the repo: remember it (without touching other unsaved edits).
+  function learnDir(id, repo, dir) {
+    if (typeof dir !== "string") return false;
+    const a = apps.find((x) => x.id === id);
+    if (!a || !a.link || a.link.repo !== repo || (a.link.dir || "") === dir) return false;
+    const before = a.link.dir || "";
+    a.link = { ...a.link, dir };
+    if (draft.id === id && draft.link && draft.link.repo === repo && (draft.link.dir || "") === before) {
+      const clean = !isDirty();
+      draft.link = { ...draft.link, dir };
+      if (clean) savedJson = stateOf(draft);
+      else { const s = JSON.parse(savedJson); if (s.l) s.l = { ...s.l, dir }; savedJson = JSON.stringify(s); }
+      if (document.activeElement !== $("repoDir")) $("repoDir").value = dir;
+    }
+    return true;
+  }
+
+  // Publish update: the first click says what will go out, the second one publishes it.
+  let pubPlan = null, pubSeq = 0;
+  function resetPublish() {
+    pubSeq++; pubPlan = null;
+    $("pubBtn").textContent = "Publish update"; $("pubBtn").classList.remove("primary");
+    $("pubNo").classList.add("hidden");
+    $("pubMsg").textContent = "Raises the version and sends the new name and icon to Firefox.";
+  }
+  $("pubNo").addEventListener("click", resetPublish);
+  $("pubBtn").addEventListener("click", async () => {
+    if (!store || busy || !draft.id || !draft.link || !draft.link.repo) return;
+    if (isDirty()) { $("pubMsg").textContent = "Save your changes first."; return; }
+    const id = draft.id, l = draft.link, body = bodyOf(draft), plan = pubPlan;
+    const seq = ++pubSeq, here = () => seq === pubSeq && draft.id === id;
+    busy = true; syncEditor(); $("pubBtn").disabled = true; $("pubNo").classList.add("hidden");
+    $("pubMsg").textContent = plan ? "Publishing " + plan.version + "…" : "Checking what Firefox has now…";
+    try {
+      const assets = await assetsFor(draft);
+      if (!plan) {
+        const p = await store.link.releasePlan(l, body, assets);
+        if (learnDir(id, l.repo, p.dir)) await store.save(stored(apps));
+        if (here()) {
+          if (p.upToDate) { resetPublish(); $("pubMsg").textContent = "Firefox already has this name and icon (version " + p.current + ")."; }
+          else {
+            pubPlan = p;
+            $("pubBtn").textContent = "Publish " + p.version; $("pubBtn").classList.add("primary"); $("pubNo").classList.remove("hidden");
+            $("pubMsg").textContent = "Firefox goes from " + p.current + " to " + p.version + "." + (p.other.length ? " Careful: this also sends out other changes that are in the repo but not released yet (" + p.other.slice(0, 4).join(", ") + (p.other.length > 4 ? " and " + (p.other.length - 4) + " more" : "") + ")." : " Only the name and icon change.");
+          }
+        }
+      } else {
+        const r = await store.link.release(l, body, assets, plan);
+        if (here()) { resetPublish(); $("pubMsg").textContent = r.message; }
+        toast("Published " + body.name + " " + r.version);
+        const cur = apps.find((a) => a.id === id);
+        if (cur && l.skipLocal) { cur.appliedSig = sigOf(cur); await store.save(stored(apps)).catch(() => {}); }
+        refreshVersions();
+      }
+    } catch (e) { if (here()) { resetPublish(); $("pubMsg").textContent = "Not published: " + e.message; } else toast("Not published: " + e.message); }
+    $("pubBtn").disabled = false; busy = false; syncEditor(); paintPending();
+  });
 
   // Ask every linked app for its real version; the newest one (installed or on GitHub) is shown everywhere.
   async function refreshVersions() {
@@ -555,6 +638,7 @@
       try {
         const v = await store.link.versions(a.id, a.link);
         liveVer[a.id] = v;
+        if (learnDir(a.id, a.link.repo, v.dir)) changedAny = true;
         if (v.latest && v.latest !== a.version) { a.version = v.latest; changedAny = true; }
       } catch (e) { liveVer[a.id] = { repoError: e.message }; }
     }));
@@ -576,7 +660,7 @@
     const l = { ...draft.link };
     if (repo) { l.repo = repo; l.dir = dir; } else { delete l.repo; delete l.dir; }
     draft.link = l;
-    syncEditor(); renderList();
+    syncEditor(); renderList(); paintLocal(); resetPublish();
   };
   $("repoName").addEventListener("input", setRepo);
   $("repoDir").addEventListener("input", setRepo);
@@ -587,7 +671,8 @@
     try {
       const r = await store.link.pick();
       if (!r) return;
-      draft.link = r.link;
+      const was = draft.link && draft.link.kind === "chrome" ? draft.link : {};
+      draft.link = { ...r.link, ...(was.repo ? { repo: was.repo, dir: was.dir || "" } : {}) };
       if (r.appName && !/^__MSG_/.test(r.appName)) draft.name = r.appName;
       if (r.version) draft.version = r.version;
       say("Linked to " + r.link.folder + ". Press Save to apply the icon (and any new name).", "ok");
@@ -618,6 +703,7 @@
     if (!draft.name.trim()) { say("Give the app a name.", "err"); return; }
     if (!/^\d+\.\d+\.\d+$/.test(draft.version)) { say("Version should look like 1.0.0.", "err"); return; }
     if (draft.custom && !customImage(draft.custom)) { say("Your logo is still loading. Try again in a second.", "err"); return; }
+    if (draft.link && draft.link.kind === "chrome" && draft.link.skipLocal && !/^[\w.-]+\/[\w.-]+$/.test(draft.link.repo || "")) { say("Type the GitHub repo first, like owner/repo.", "err"); return; }
     busy = true; syncEditor();
     const next = apps.slice();
     const entry = { ...bodyOf(draft), link: draft.link || null, updated: Date.now() };
@@ -639,11 +725,11 @@
         const assets = await assetsFor(draft);
         const lines = []; let bad = false, url = null;
         let restart = false;
-        try { const r = await store.link.apply(id, draft.link, bodyOf(draft), assets); lines.push(r.message); if (r.warn) bad = true; if (r.restart) restart = true; }
+        try { const r = await store.link.apply(id, draft.link, bodyOf(draft), assets); if (r.message) lines.push(r.message); if (r.warn) bad = true; if (r.restart) restart = true; }
         catch (e) { bad = true; lines.push("The app could not be updated: " + e.message); }
         if (draft.link.repo) {
           say(lines.join(" ") + " Pushing to GitHub…");
-          try { const r = await store.link.push(draft.link, bodyOf(draft), assets); lines.push(r.message); url = r.url; }
+          try { const r = await store.link.push(draft.link, bodyOf(draft), assets); lines.push(r.message); url = r.url; learnDir(id, draft.link.repo, r.dir); }
           catch (e) { bad = true; lines.push("GitHub was not updated: " + e.message); }
         }
         say(lines.join(" "), bad ? "err" : "ok");
@@ -705,14 +791,22 @@
     $("pendingMsg").textContent = n === 1 ? "1 linked app hasn't got its new name or icon yet." : n + " linked apps haven't got their new names or icons yet (for example the new Suite icons).";
   }
   let bulkRunning = false;
-  async function applyAll() {
+  async function applyAll(all) {
+    all = all === true;
     if (!store || bulkRunning || busy) return;
     if (isDirty() && draft.id) { say("Save or undo your changes to " + draft.name + " first.", "err"); return; }
-    const list = apps.filter((a) => a.link).sort((x, y) => (x.id === SELF) - (y.id === SELF));   // the kit last: it may restart
+    if (all || pendingApps().length) $("bulkAgain").classList.add("hidden");
+    else if (apps.some((a) => a.link)) {   // 1.7.0: apps that already have their name and icon are skipped
+      $("bulkBar").classList.remove("hidden", "warn"); $("bulkBar").classList.add("good"); $("bulkList").replaceChildren();
+      $("bulkTitle").textContent = "Every linked app already has its name and icon."; $("bulkAgain").classList.remove("hidden");
+      return;
+    }
+    const skipped = all ? 0 : apps.filter((a) => a.link).length - pendingApps().length;
+    const list = (all ? apps.filter((a) => a.link) : pendingApps()).sort((x, y) => (x.id === SELF) - (y.id === SELF));   // the kit last: it may restart
     if (!list.length) { toast("No linked apps."); return; }
     bulkRunning = true; busy = true; syncEditor(); paintPending();
     $("bulkBar").classList.remove("hidden"); $("bulkBar").classList.remove("good", "warn");
-    $("bulkTitle").textContent = "Applying to " + list.length + " apps…";
+    $("bulkTitle").textContent = "Applying to " + list.length + (list.length === 1 ? " app…" : " apps…");
     const out = $("bulkList"); out.replaceChildren();
     let fails = 0, restartSelf = false;
     for (const a of list) {
@@ -722,23 +816,24 @@
         const assets = await assetsFor(a);
         try { const r = await store.link.apply(a.id, a.link, bodyOf(a), assets); parts.push(r.message); if (r.warn) bad = true; if (r.restart) restartSelf = true; } catch (e) { bad = true; parts.push("app not updated: " + e.message); }
         if (a.link.repo) {
-          try { parts.push((await store.link.push(a.link, bodyOf(a), assets)).message); } catch (e) { bad = true; parts.push("GitHub not updated: " + e.message); }
+          try { const repo = a.link.repo, r = await store.link.push(a.link, bodyOf(a), assets); parts.push(r.message); learnDir(a.id, repo, r.dir); } catch (e) { bad = true; parts.push("GitHub not updated: " + e.message); }
         }
       } catch (e) { bad = true; parts.push(e.message); }
       if (!bad) a.appliedSig = sigOf(a); else fails++;
       line.className = bad ? "err" : "ok";
-      line.textContent = a.name + ": " + parts.join(" ");
+      line.textContent = a.name + ": " + parts.filter(Boolean).join(" ");
     }
     try { await store.save(stored(apps)); } catch (e) { fails++; }
-    $("bulkTitle").textContent = fails ? "Done, with " + fails + " problem" + (fails === 1 ? "" : "s") + ":" : "All " + list.length + " apps updated:";
+    $("bulkTitle").textContent = fails ? "Done, with " + fails + " problem" + (fails === 1 ? "" : "s") + ":" : (list.length === 1 ? "1 app updated" : list.length + " apps updated") + (skipped ? ", " + skipped + " already up to date:" : ":");
     $("bulkBar").classList.add(fails ? "warn" : "good");
     bulkRunning = false; busy = false;
     if (restartSelf) { $("bulkTitle").textContent += " App Icon Kit closes now to change its own .exe and opens again."; setTimeout(() => store.finishExe().catch(() => {}), 4000); }
     if (apps.some((a) => a.id === SELF)) paintSelf(true);
     syncEditor(); renderAll(); paintLink();
   }
-  $("applyAll").addEventListener("click", applyAll);
-  $("pendingApply").addEventListener("click", applyAll);
+  $("applyAll").addEventListener("click", () => applyAll());
+  $("bulkAgain").addEventListener("click", () => applyAll(true));
+  $("pendingApply").addEventListener("click", () => applyAll());
   $("bulkClose").addEventListener("click", () => $("bulkBar").classList.add("hidden"));
   $$("#styleSel button").forEach((b) => b.addEventListener("click", () => { draft.style = b.dataset.style; changed(); }));
   $("appLetters").addEventListener("input", (e) => { draft.letters = e.target.value.replace(/\s+/g, "").slice(0, 3); changed(); });

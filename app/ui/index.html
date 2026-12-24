@@ -54,7 +54,7 @@
           <pre id="updNotes" class="notes hidden"></pre>
         </div>
         <div class="glass banner warn hidden" id="pendingBar"><span class="grow" id="pendingMsg"></span><button class="btn primary sm" id="pendingApply" type="button">Apply to all apps</button></div>
-        <div class="glass banner hidden" id="bulkBar"><span class="grow"><b id="bulkTitle"></b><span class="bulk-list" id="bulkList"></span></span><button class="btn ghost sm" id="bulkClose" type="button">Close</button></div>
+        <div class="glass banner hidden" id="bulkBar"><span class="grow"><b id="bulkTitle"></b><span class="bulk-list" id="bulkList"></span></span><button class="btn sm hidden" id="bulkAgain" type="button">Apply again anyway</button><button class="btn ghost sm" id="bulkClose" type="button">Close</button></div>
         <div class="glass head">
           <canvas id="headIcon" width="72" height="72" class="head-ico"></canvas>
           <div class="titles"><h1 id="headName">App</h1><span class="sub" id="headSub"></span></div>
@@ -124,6 +124,7 @@
             <div class="grow"></div>
             <button class="btn sm ghost" id="linkOpen" type="button"><svg class="i"><use href="#i-folder"/></svg>Open folder</button>
             <button class="btn sm" id="linkPick" type="button">Link a Chrome extension folder</button>
+            <button class="btn sm ghost" id="linkRepo" type="button">Link a GitHub repo</button>
             <button class="btn sm ghost" id="linkRemove" type="button">Unlink</button>
           </div>
           <div class="lc-body">
@@ -131,7 +132,9 @@
             <div class="lc-row"><span class="muted">Name in the app now</span><span id="linkAppName">&mdash;</span></div>
             <div class="lc-row"><span class="muted">Version</span><span id="linkVer">&mdash;</span></div>
             <div class="lc-row" id="repoRow"><span class="muted">GitHub repo</span>
-              <span class="repo-edit"><input id="repoName" type="text" placeholder="owner/repo (leave empty for none)" spellcheck="false" autocomplete="off"><input id="repoDir" type="text" placeholder="folder, e.g. src" spellcheck="false" autocomplete="off"><a id="repoOpen" href="#">Open</a></span></div>
+              <span class="repo-edit"><input id="repoName" type="text" placeholder="owner/repo (leave empty for none)" spellcheck="false" autocomplete="off"><input id="repoDir" type="text" placeholder="folder (found by itself)" spellcheck="false" autocomplete="off"><a id="repoOpen" href="#">Open</a></span></div>
+            <div class="lc-row" id="localRow"><span class="muted">Copy on this PC</span><span><label class="chk"><input type="checkbox" id="localOn"> Change this copy too</label><span class="small oldcopy hidden" id="oldCopy"></span></span></div>
+            <div class="lc-row" id="pubRow"><span class="muted">Firefox update</span><span class="pub"><button class="btn sm" id="pubBtn" type="button">Publish update</button><button class="btn sm ghost hidden" id="pubNo" type="button">Cancel</button><span class="small muted" id="pubMsg"></span></span></div>
             <p class="small muted" id="linkHelp">When an app is linked, Save also changes its name and icon.</p>
             <div class="status" id="status" role="status" aria-live="polite"></div>
           </div>
@@ -180,7 +183,7 @@
     <h3>Linking</h3>
     <p class="muted small">PC Housekeeping, ROM Tools and App Icon Kit read their name and icon from App Icon Kit. Chrome extensions are linked to their folder: Save rewrites the name in <code>manifest.json</code> and the icon files, then you click reload in <code>chrome://extensions</code>.</p>
     <h3>GitHub</h3>
-    <p class="muted small">With a token, Save also commits the new name and icons to the extension's GitHub repo (one commit, straight to the main branch). Make a fine-grained token with <b>Contents: Read and write</b> on your extension repos: <a id="ghNew" href="#">github.com/settings/personal-access-tokens/new</a>. The token is stored encrypted on this PC.</p>
+    <p class="muted small">With a token, Save also commits the new name and icons to the extension's GitHub repo (one commit, straight to the main branch). <b>Publish update</b> also raises the version and builds the package Firefox installs. Make a fine-grained token with <b>Contents: Read and write</b> on your extension repos: <a id="ghNew" href="#">github.com/settings/personal-access-tokens/new</a>. The token is stored encrypted on this PC.</p>
     <div class="row"><span id="ghState" class="muted small">Checking…</span><button class="btn sm ghost" id="ghClear" type="button">Remove</button></div>
     <div class="row"><input id="ghToken" type="password" placeholder="Paste token" autocomplete="off" spellcheck="false" style="flex:1;min-width:0"><button class="btn sm" id="ghSave" type="button">Save token</button></div>
     <h3>Updates</h3>

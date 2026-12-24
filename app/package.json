@@ -1,7 +1,7 @@
 {
   "name": "app-icon-kit",
   "productName": "App Icon Kit",
-  "version": "1.6.0",
+  "version": "1.7.0",
   "description": "Design matching icons for your apps and export Mac, Windows, Chrome and web icon packs.",
   "main": "main.js",
   "author": "OrphanSlushies",

@@ -93,6 +93,8 @@ handle('gh:set', async (token) => {
 });
 handle('gh:clear', async () => { await fsp.rm(tokenFile(), { force: true }); return { set: false }; });
 handle('repo:push', (l, spec, assets) => link.pushRepo(getToken(), l, spec, assets, nativeImage));
+handle('repo:releasePlan', (l, spec, assets) => link.releasePlan(getToken(), l, spec, assets, nativeImage));
+handle('repo:release', (l, spec, assets, expect) => link.release(getToken(), l, spec, assets, nativeImage, expect));
 handle('link:versions', (id, l) => link.versions(id, l, app.getVersion(), getToken()));
 
 handle('link:inspect', (id, l) => link.inspect(id, l, userData()));
@@ -118,7 +120,7 @@ handle('link:pick', async () => {
   await writeJson(prefsFile(), prefs).catch(() => {});
   return link.pickFolder(r.filePaths[0]);
 });
-handle('link:open', async (l) => { if (l && l.kind === 'chrome') shell.openPath(l.folder); else shell.openPath(link.brandDir(userData())); return true; });
+handle('link:open', async (l) => { if (l && l.kind === 'chrome') { if (l.folder) shell.openPath(l.folder); else if (/^[\w.-]+\/[\w.-]+$/.test(l.repo || '')) shell.openExternal('https://github.com/' + l.repo); } else shell.openPath(link.brandDir(userData())); return true; });
 handle('link:brandApps', async () => Object.keys(link.BRAND_APPS));
 
 handle('file:saveZip', async (filename, bytes) => {

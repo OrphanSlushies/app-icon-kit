@@ -129,3 +129,9 @@ html[data-ui="clean"] .plat { background: var(--chips); }
 .bulk-list { display: flex; flex-direction: column; gap: 3px; margin-top: 6px; font-size: 12.5px; user-select: text; }
 .bulk-list .ok { color: var(--good); } .bulk-list .err { color: var(--bad); }
 #bulkBar { align-items: flex-start; }
+
+/* 1.7.0: local copy + publish rows */
+.chk { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; }
+.oldcopy { display: block; margin-top: 4px; color: #ff9f0a; }
+.oldcopy.hidden { display: none; }
+.pub { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }

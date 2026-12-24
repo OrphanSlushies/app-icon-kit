@@ -1,3 +1,10 @@
+App Icon Kit 1.7.0
+- Publish update: a new button for extensions that Firefox updates from GitHub. It raises the version, builds the package and adds it to updates.json, so Firefox installs the new name and icon by itself. The first click shows what will go out, the second one publishes. A copy of the package is also saved in the extension's rar folder on this PC.
+- The kit finds the extension's folder in the GitHub repo by itself (Price Finder's empty folder box caused "Not Found").
+- When GitHub says no, the kit now says what is wrong: the repo name, the folder or the token.
+- Warns when the copy of an extension on this PC is older than the one on GitHub. Untick "Change this copy too" to only change GitHub, or link a GitHub repo without any folder.
+- "Apply to all apps" skips apps that already have their name and icon.
+
 App Icon Kit 1.6.0
 - Save now changes the app in Windows too, not just inside the app: the .exe file gets the new icon and is renamed to the new name (for example "PC Housekeeping.exe" becomes "PC Cleaner.exe"), the .ico in the app's folder is replaced, and shortcuts on the Desktop, in Dev Stuff, the Start menu and taskbar pins are pointed at the new .exe (and renamed if they had the old name).
 - Close the app first (PC Housekeeping, ROM Tools). If it's open, the kit says so and you can press Save again after closing it.

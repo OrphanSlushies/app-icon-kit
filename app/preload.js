@@ -13,6 +13,8 @@ contextBridge.exposeInMainWorld('kit', {
     pick: () => call('link:pick'),
     open: (l) => call('link:open', l),
     versions: (id, l) => call('link:versions', id, l),
+    releasePlan: (l, spec, assets) => call('repo:releasePlan', l, spec, assets),
+    release: (l, spec, assets, expect) => call('repo:release', l, spec, assets, expect),
     push: (l, spec, assets) => call('repo:push', l, spec, assets),
   },
   github: { status: () => call('gh:status'), set: (t) => call('gh:set', t), clear: () => call('gh:clear') },
